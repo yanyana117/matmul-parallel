@@ -1,0 +1,20 @@
+# Compiled binaries (rebuilt by make)
+serial/matmul_serial
+openmp/matmul_openmp
+mpi/matmul_mpi
+cuda/matmul_cuda
+*.o
+
+# Private notes and course material (not for the public repo)
+GUIDE.md
+README_bilingual.md
+cs213_project.pdf
+Assignment3/
+.claude/
+
+# Run artifacts and backups
+results/data/run_all.log
+results/data/*.flag
+*.tar.gz
+__pycache__/
+*.pyc
