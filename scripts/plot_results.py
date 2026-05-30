@@ -144,16 +144,28 @@ for model, name in [("serial", "Serial"), ("openmp", "OpenMP\n(best)"),
         transfer.append(b[1])
 if labels:
     x = np.arange(len(labels))
-    plt.figure(figsize=(7, 5))
-    plt.bar(x, compute, label="Compute (kernel)")
-    plt.bar(x, transfer, bottom=compute, label="Host-device transfer")
+    w = 0.38
+    # Log y-axis so all magnitudes (serial ~10^0 s down to CUDA ~10^-3 s) are
+    # visible. Bars are grouped, not stacked: stacking is invalid on a log axis
+    # (heights do not add linearly and log(0) is undefined). CPU models have no
+    # transfer, so their transfer entry is NaN and simply draws no bar.
+    tvals = [t if t > 0 else np.nan for t in transfer]
+    allpos = compute + [t for t in transfer if t > 0]
+    plt.figure(figsize=(8, 5))
+    plt.bar(x - w / 2, compute, w, label="Compute (kernel)")
+    plt.bar(x + w / 2, tvals, w, label="Host-device transfer")
+    plt.yscale("log")
+    plt.ylim(min(allpos) / 3.0, max(allpos) * 3.0)
     plt.xticks(x, labels)
-    plt.ylabel("Time (s)")
+    plt.ylabel("Time (s)   (log scale)")
     plt.title("Figure 3: Best per-model runtime at N = 1024")
     plt.legend()
-    plt.grid(True, axis="y", alpha=0.3)
-    for i, (c, t) in enumerate(zip(compute, transfer)):
-        plt.text(i, c + t, "%.4f" % (c + t), ha="center", va="bottom", fontsize=8)
+    plt.grid(True, axis="y", which="both", alpha=0.3)
+    for i, c in enumerate(compute):
+        plt.text(x[i] - w / 2, c, "%.3g" % c, ha="center", va="bottom", fontsize=7)
+    for i, t in enumerate(transfer):
+        if t > 0:
+            plt.text(x[i] + w / 2, t, "%.3g" % t, ha="center", va="bottom", fontsize=7)
     out = os.path.join(FIGDIR, "fig3_cross_model.png")
     plt.savefig(out, dpi=150, bbox_inches="tight")
     made.append(out)
